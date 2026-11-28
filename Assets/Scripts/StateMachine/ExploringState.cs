@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using static Utilities;
 
 public class ExploringState : State<PlayerController>
 {
@@ -9,11 +11,15 @@ public class ExploringState : State<PlayerController>
         this.input = input;
     }
 
-    public override State<PlayerController> HandleTransition() => null;
+    public override State<PlayerController> HandleTransition()
+    {
+        if (Keyboard.current.eKey.isPressed) return new DialogState(controller);
+        return base.HandleTransition();
+    }
+
     public override void Enter() 
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        CursorUtility.HideCursor();
     }
 
     public override void Update() 
@@ -21,8 +27,12 @@ public class ExploringState : State<PlayerController>
         controller.Movement.Move(input.MoveDirection);
         controller.Look.Rotate(input.LookDirection);
 
-        controller.Look.CheckInteractionVisible();
+        controller.InteractionDetector.CheckInteractionVisible();
     }
+
     public override void FixedUpdate() { }
-    public override void Exit() { }
+
+    public override void Exit() 
+    {
+    }
 }

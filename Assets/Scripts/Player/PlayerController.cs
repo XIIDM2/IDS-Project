@@ -3,20 +3,23 @@ using VContainer;
 
 [RequireComponent(typeof(PlayerLook))]
 [RequireComponent(typeof(PlayerMovement))]
+[RequireComponent(typeof(InteractionDetector))]
 public class PlayerController : MonoBehaviour
 {
+    [SerializeField] private InteractionPromptView interactionView;
     public PlayerMovement Movement {  get; private set; }
     public PlayerLook Look { get; private set; }
-    private PlayerInputController input;
+    public InteractionDetector InteractionDetector { get; private set; }
+    public ExploringState ExploringState {  get; private set; }
     private StateMachine<PlayerController> stateMachine;
-    private ExploringState exploringState;
+    private PlayerInputController input;
 
     [Inject]
     public void Construct(PlayerInputController input)
     {
         this.input = input;
 
-        exploringState = new ExploringState(this, input);
+        ExploringState = new ExploringState(this, input);
         stateMachine = new StateMachine<PlayerController>();
     }
 
@@ -24,20 +27,22 @@ public class PlayerController : MonoBehaviour
     {
         Movement = GetComponent<PlayerMovement>();
         Look = GetComponent<PlayerLook>();
+        InteractionDetector = GetComponent<InteractionDetector>();
     }
 
     private void OnEnable()
     {
-        input.InteractionButtonTriggered += Interact;
+        InteractionDetector.InteractableChanged += TestSetInteractionPrompt;
     }
 
     private void OnDisable()
     {
-        input.InteractionButtonTriggered -= Interact;
+        InteractionDetector.InteractableChanged -= TestSetInteractionPrompt;
     }
+
     private void Start()
     {
-        stateMachine.Initialize(exploringState);
+        stateMachine.Initialize(ExploringState);
     }
 
     private void Update()
@@ -50,12 +55,10 @@ public class PlayerController : MonoBehaviour
         stateMachine.FixedUpdate();
     }
 
-    private void Interact()
+    private void TestSetInteractionPrompt(IInteractable interactable)
     {
-        if (Look.Interactable == null) return;
-
-        Look.Interactable.Interact();
+        if (interactable == null) interactionView.HideInteractionText();
+        else interactionView.ShowInteractionText(interactable.Type);
     }
-
 
 }

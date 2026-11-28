@@ -18,6 +18,8 @@ public class StateMachine<T>
 
         if (newState != null) ChangeState(newState);
         else currentState?.Update();
+
+        Debug.Log(currentState);
     }
     public void FixedUpdate() => currentState?.FixedUpdate();
     
