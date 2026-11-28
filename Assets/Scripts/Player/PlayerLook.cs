@@ -9,35 +9,16 @@ public class PlayerLook : MonoBehaviour
     private const float MAX_CAMERA_ROTATION_OFFSET = 90.0f;
     private float verticalRotationOffset;
 
-    private PlayerInputController input;
-
-    private void Start()
+    public void Rotate(Vector3 lookDirection)
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-    }
+        transform.Rotate(Vector3.up, rotationSpeed * lookDirection.x);
 
-    private void Update()
-    {
-        Rotate();
-        CheckInteractionVisible();
-    }
-
-    public void Construct(PlayerInputController input)
-    {
-        this.input = input;
-    }
-
-    private void Rotate()
-    {
-        transform.Rotate(Vector3.up, rotationSpeed * input.LookDirection.x);
-
-        verticalRotationOffset = Mathf.Clamp(verticalRotationOffset - rotationSpeed * input.LookDirection.y, -MAX_CAMERA_ROTATION_OFFSET, MAX_CAMERA_ROTATION_OFFSET);
+        verticalRotationOffset = Mathf.Clamp(verticalRotationOffset - rotationSpeed * lookDirection.y, -MAX_CAMERA_ROTATION_OFFSET, MAX_CAMERA_ROTATION_OFFSET);
 
         Camera.main.transform.localRotation = Quaternion.Euler(verticalRotationOffset, 0, 0);
     }
 
-    private void CheckInteractionVisible()
+    public void CheckInteractionVisible()
     {
         //Ray from screen center
         Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
