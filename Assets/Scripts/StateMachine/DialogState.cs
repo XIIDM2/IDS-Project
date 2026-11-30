@@ -3,8 +3,10 @@ using static Utilities;
 
 public class DialogState : State<PlayerController>
 {
-    public DialogState(PlayerController controller) : base(controller)
+    DialogContextData data;
+    public DialogState(PlayerController controller, DialogContextData data) : base(controller)
     {
+        this.data = data;
     }
 
     public override State<PlayerController> HandleTransition()

@@ -1,23 +1,24 @@
+using System;
 using UnityEngine;
 using VContainer;
 
 [RequireComponent(typeof(PlayerLook))]
 [RequireComponent(typeof(PlayerMovement))]
 [RequireComponent(typeof(InteractionDetector))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IInteractor
 {
     [SerializeField] private InteractionPromptView interactionView;
     public PlayerMovement Movement {  get; private set; }
     public PlayerLook Look { get; private set; }
+    public PlayerInputController Input {  get; private set; }
     public InteractionDetector InteractionDetector { get; private set; }
     public ExploringState ExploringState {  get; private set; }
     private StateMachine<PlayerController> stateMachine;
-    private PlayerInputController input;
 
     [Inject]
     public void Construct(PlayerInputController input)
     {
-        this.input = input;
+        Input = input;
 
         ExploringState = new ExploringState(this, input);
         stateMachine = new StateMachine<PlayerController>();
@@ -61,4 +62,21 @@ public class PlayerController : MonoBehaviour
         else interactionView.ShowInteractionText(interactable.Type);
     }
 
+    public void TryInteract()
+    {
+        if (InteractionDetector.CurrentInteractable == null) return;
+
+        InteractionDetector.CurrentInteractable.Interact(this);
+    }
+
+    public void RequestStateTransition(InteractionContextData contextData)
+    {
+        State<PlayerController> state = contextData switch
+        {
+            DialogContextData dialogData => new DialogState(this, dialogData),
+            _ => throw new ArgumentException("State for given contextData not found")
+        };
+
+        stateMachine.ChangeState(state);
+    }
 }

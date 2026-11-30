@@ -1,5 +1,5 @@
 public interface IInteractable
 {
     InteractableType Type { get; }
-    void Interact();
+    void Interact(IInteractor interactor);
 }

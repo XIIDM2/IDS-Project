@@ -2,9 +2,18 @@ using UnityEngine;
 
 public class PomoController : MonoBehaviour, IInteractable
 {
+    [SerializeField] private Transform headPosition;
     public InteractableType Type { get; private set; } = InteractableType.NPC;
-    public void Interact()
+
+    private DialogContextData dialogData;
+
+    private void Start()
     {
-        Debug.Log("Hi, Im Pomo!");
+        dialogData = new DialogContextData(headPosition);
+    }
+
+    public void Interact(IInteractor interactor)
+    {
+        interactor.RequestStateTransition(dialogData);
     }
 }

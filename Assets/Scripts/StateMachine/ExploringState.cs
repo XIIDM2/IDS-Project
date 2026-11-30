@@ -1,5 +1,3 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
 using static Utilities;
 
 public class ExploringState : State<PlayerController>
@@ -13,13 +11,14 @@ public class ExploringState : State<PlayerController>
 
     public override State<PlayerController> HandleTransition()
     {
-        if (Keyboard.current.eKey.isPressed) return new DialogState(controller);
         return base.HandleTransition();
     }
 
     public override void Enter() 
     {
         CursorUtility.HideCursor();
+
+        controller.Input.InteractionButtonTriggered += controller.TryInteract;
     }
 
     public override void Update() 
@@ -30,9 +29,8 @@ public class ExploringState : State<PlayerController>
         controller.InteractionDetector.CheckInteractionVisible();
     }
 
-    public override void FixedUpdate() { }
-
     public override void Exit() 
     {
+        controller.Input.InteractionButtonTriggered -= controller.TryInteract;
     }
 }
