@@ -9,7 +9,7 @@ public class PomoController : MonoBehaviour, IInteractable
 
     private void Start()
     {
-        dialogData = new DialogContextData(headPosition);
+        dialogData = new DialogContextData(headPosition.transform.position);
     }
 
     public void Interact(IInteractor interactor)

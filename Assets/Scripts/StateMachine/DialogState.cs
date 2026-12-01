@@ -3,7 +3,7 @@ using static Utilities;
 
 public class DialogState : State<PlayerController>
 {
-    DialogContextData data;
+    protected DialogContextData data;
     public DialogState(PlayerController controller, DialogContextData data) : base(controller)
     {
         this.data = data;
@@ -17,7 +17,12 @@ public class DialogState : State<PlayerController>
 
     public override void Enter()
     {
-        CursorUtility.ShowCursor();   
+        CursorUtility.ShowCursor();
+    }
+
+    public override void Update()
+    {
+        controller.Look.LookAtTarget(data.NPCHeadPosition);
     }
 
     public override void Exit()

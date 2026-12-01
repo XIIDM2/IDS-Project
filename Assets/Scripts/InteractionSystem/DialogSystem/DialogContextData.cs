@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class DialogContextData : InteractionContextData
 {
-    public Transform NPCHeadPosition {  get; }
+    public Vector3 NPCHeadPosition {  get; }
 
-    public DialogContextData(Transform NPCHeadPosition) => this.NPCHeadPosition = NPCHeadPosition;
+    public DialogContextData(Vector3 NPCHeadPosition) => this.NPCHeadPosition = NPCHeadPosition;
 
 }
